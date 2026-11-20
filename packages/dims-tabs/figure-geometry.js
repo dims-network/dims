@@ -22,7 +22,7 @@
 
     // The coordinate space. Everything below is in viewBox units, so it scales
     // with the picture rather than with the window.
-    const VIEW_W = 1000;        // the diagram's viewBox width
+    const VIEW_W = 1000;        // the diagram's viewBox width, for up to three figures
     // Two radii for what looks like one circle, because it is doing two jobs.
     // In the wizard the circle is a drop target: it has to be comfortably
     // clickable, and an empty one has to read as a place where something could
@@ -91,9 +91,29 @@
         return out;
     }
 
+    // A figure is drawn from hand to hand, plus half a stroke on each side.
+    // Below this pitch the hands of neighbouring figures touch, and two people
+    // holding hands is exactly what an edge looks like -- a four-person study
+    // read as a chain of connections that the analysis never found.
+    const FIGURE_SPAN = 2 * HAND_DX + 10;
+    const FIGURE_GAP = 110;
+    const FIGURE_PITCH = FIGURE_SPAN + FIGURE_GAP;
+
+    /**
+     * How wide the diagram has to be for `total` figures to stand clear.
+     *
+     * Widening the viewBox rather than shrinking the bodies: the SVG scales to
+     * its container either way, so the figures end up smaller on screen, but
+     * they keep their proportions and the gap is real rather than negotiated.
+     * At three or fewer this is the width it always was.
+     */
+    function viewWidth(total) {
+        return Math.max(VIEW_W, (total + 1) * FIGURE_PITCH);
+    }
+
     /** Where the nth of `total` figures is centred. */
     function personCx(index, total) {
-        return (VIEW_W * (index + 1)) / (total + 1);
+        return (viewWidth(total) * (index + 1)) / (total + 1);
     }
 
     /**
@@ -181,7 +201,8 @@
     }
 
     global.DIMS_FIGURE = {
-        VIEW_W, NODE_R, TAB_NODE_R, HEAD_Y, HEAD_R, SHOULDER_Y, SHOULDER_DX,
+        VIEW_W, viewWidth, FIGURE_SPAN, FIGURE_PITCH,
+        NODE_R, TAB_NODE_R, HEAD_Y, HEAD_R, SHOULDER_Y, SHOULDER_DX,
         TORSO_Y, HIP_Y, HIP_DX, HAND_Y, HAND_DX, FOOT_Y, FOOT_DX,
         SPOTS, ALIASES, BODY_TOKENS,
         BOW_FLOOR, BOW_STEP, BOW_MAX,

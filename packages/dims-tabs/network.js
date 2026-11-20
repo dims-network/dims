@@ -39,13 +39,22 @@
         : 'The network is drawn from vendor/dims-tabs/figure-geometry.js, and '
         + 'that file did not load. Its <script> tag belongs in index.html before '
         + 'the tabs — `dims-case sync` writes it for you.';
-    const FALLBACK = { VIEW_W: 1000, NODE_R: 26, TAB_NODE_R: 12, SHOULDER_Y: 150,
+    const FALLBACK = { VIEW_W: 1000, viewWidth: () => 1000,
+                       NODE_R: 26, TAB_NODE_R: 12, SHOULDER_Y: 150,
                        HIP_Y: 330, FOOT_Y: 545, BODY_TOKENS: [],
                        positions: () => ({}), bodyPart: () => null,
                        bowRanks: () => [], bowStep: () => 30,
                        edgePath: () => '' };
     const G = FIG || FALLBACK;
     const { VIEW_W, NODE_R, TAB_NODE_R, SHOULDER_Y, HIP_Y, FOOT_Y } = G;
+    const viewWidth = G.viewWidth || (() => VIEW_W);
+
+    // How wide the diagram is for the picture being drawn. The column layout
+    // never needs more than VIEW_W; the figure layout widens so that four or
+    // five bodies stand clear of each other instead of holding hands. Set by
+    // `layout()` and read by the viewBox and by the fraction helpers, so all
+    // three always agree.
+    let viewW = VIEW_W;
     // The fan, and the curve it spaces. Shared with the wizard's diagram — see
     // figure-geometry.js for why an edge is bowed at all.
     const { bowRanks, bowStep, edgePath } = G;
@@ -430,6 +439,7 @@
     // ---- drawing -------------------------------------------------------------
 
     function layout(groups, style) {
+        viewW = style === "figure" ? viewWidth(groups.length) : VIEW_W;
         return style === "figure" ? figureLayout(groups) : columnLayout(groups);
     }
 
@@ -443,7 +453,7 @@
     // and a config written in raw units would drift the day one of them moves,
     // silently, in a study nobody is editing. A fraction is defined against
     // "the chart", which is stable.
-    function fractionX(v) { return v === null ? null : v * VIEW_W; }
+    function fractionX(v) { return v === null ? null : v * viewW; }
     function fractionY(v) { return v === null ? null : v * VIEW_H; }
 
     // Members spread down one column. Shared with the figure layout, where a
@@ -499,7 +509,7 @@
         const positions = {};
         const n = groups.length;
         groups.forEach((group, gi) => {
-            const cx = VIEW_W * (gi + 1) / (n + 1);
+            const cx = viewW * (gi + 1) / (n + 1);
             const spots = figurePositions(cx);
             const count = group.members.length;
             group.cx = cx;
@@ -522,7 +532,7 @@
                     // Beside its own figure, and inside the picture. A flat
                     // cx + 150 is past the right edge from five groups on, and
                     // the label with it.
-                    base = { x: Math.min(cx + 150, VIEW_W - NODE_R * 2),
+                    base = { x: Math.min(cx + 150, viewW - NODE_R * 2),
                              y: Math.min(110 + (strays++) * 70, VIEW_H - 40),
                              group, label, part: null };
                 }
@@ -822,7 +832,7 @@
             container.appendChild(controlsHost);
 
             const svg = el('svg', {
-                id: 'networkSvg', viewBox: `0 0 ${VIEW_W} ${VIEW_H}`,
+                id: 'networkSvg', viewBox: `0 0 ${viewW} ${VIEW_H}`,
                 width: '100%', role: 'img',
                 'aria-label': 'Coherence between measures, following the playhead',
             });
