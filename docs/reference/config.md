@@ -145,6 +145,7 @@ Either `true` — meaning "on, with everything inferred" — or an object:
 | `mode` | `coherence` (default) or `power` — which measure the edges start on |
 | `threshold` | `{"coherence": 0.15, "power": 0.15}`, the share of tested cells that must beat the 95 % level for a solid edge |
 | `layout` | `columns` (default) or `figure` |
+| `columns` | with `figure`, figures per row — for people who sat in a frame rather than a line. One row when omitted |
 
 `part` is one of `head`, `nose`, `lefthand`, `righthand`, `hand`, `torso`, `hip`,
 `foot`. The full account, including what happens when a declaration and the data

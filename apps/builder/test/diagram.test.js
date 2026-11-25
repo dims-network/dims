@@ -338,6 +338,11 @@ function tabRenderer() {
   dom.window.eval(fs.readFileSync(path.resolve(
     __dirname, '..', '..', '..', 'packages', 'dims-tabs', 'figure-geometry.js'), 'utf8'));
   dom.window.eval(`${body}\n;window.__tab = { grouping, layout, measuresIn, drawsBody };`);
+  // The diagram's own width, which is no longer a constant: it grows with the
+  // number of figures so that four or five bodies stand clear of each other.
+  // A test that hard-codes 1000 is asserting against a number the renderer
+  // stopped using.
+  dom.window.__tab.viewWidth = dom.window.DIMS_FIGURE.viewWidth;
   return dom.window.__tab;
 }
 
@@ -604,13 +609,15 @@ test('a measure no effector declared does not get a body of its own', async () =
 });
 
 test('an undeclared measure stays inside the picture', async () => {
-  const { pos } = undeclaredSetup();
-  const VIEW_W = 1000;   // network.js's own viewBox width
+  const { tab, pos } = undeclaredSetup();
+  // Three groups here -- two people and the leftovers bucket -- so ask the
+  // geometry how wide it drew them rather than assuming the old fixed 1000.
+  const width = tab.viewWidth(3);
 
   // It used to be parked at its column's centre + 150, which for the third of
   // three groups is x = 900 -- hard against the edge, past the body it was
   // meant to sit beside, and clipped once its label was drawn.
-  assert.ok(pos.rtpjSync.x > 0 && pos.rtpjSync.x < VIEW_W - 40,
+  assert.ok(pos.rtpjSync.x > 0 && pos.rtpjSync.x < width - 40,
     `rtpjSync sits at x=${pos.rtpjSync.x}, outside the drawable width`);
   assert.strictEqual(pos.rtpjSync.part, null);
   assert.strictEqual(pos.rtpjSync.x, pos.rtpjSync.group.cx,
@@ -801,4 +808,74 @@ test('the person added after a removal does not take a colour in use either', as
   const colours = plain(page.state.people.map((p) => p.color));
   assert.strictEqual(new Set(colours).size, colours.length,
     `two figures are drawn the same colour: ${colours.join(', ')}`);
+});
+
+// --- figures in rows ---------------------------------------------------------
+
+function fourPeople() {
+  const people = ['p1', 'p2', 'p3', 'p4'];
+  const net = {
+    groups: people.map((p) => ({ label: p, color: '#888888' })),
+    effectors: people.map((p) => (
+      { series: `${p}_pitchvel`, group: p, label: 'head pitch', part: 'head' })),
+    layout: 'figure',
+  };
+  const pairs = {};
+  for (let i = 0; i < people.length; i++) {
+    for (let j = i + 1; j < people.length; j++) {
+      const a = `${people[i]}_pitchvel`;
+      const b = `${people[j]}_pitchvel`;
+      pairs[`${a}_vs_${b}`] = { data_type1: a, data_type2: b };
+    }
+  }
+  const tab = tabRenderer();
+  const groups = tab.grouping({ include_network: net }, tab.measuresIn(pairs));
+  return { tab, groups, people };
+}
+
+test('columns wraps the figures into rows, in the order the study lists them', async () => {
+  // Four people filmed by two cameras stacked one above the other. Drawn in a
+  // line, nothing in the picture says which body is which person; drawn in the
+  // frame they sat in, the reader recognises them without a caption.
+  const { tab, groups, people } = fourPeople();
+  const pos = tab.layout(groups, 'figure', 2);
+  const at = (p) => pos[`${p}_pitchvel`];
+
+  const rows = [...new Set(people.map((p) => at(p).y))].sort((a, b) => a - b);
+  assert.strictEqual(rows.length, 2, 'two rows of two, not one line of four');
+  assert.strictEqual(at('p1').y, rows[0]);
+  assert.strictEqual(at('p2').y, rows[0]);
+  assert.strictEqual(at('p3').y, rows[1]);
+  assert.strictEqual(at('p4').y, rows[1]);
+
+  // Reading order, and the columns line up between the rows.
+  assert.ok(at('p1').x < at('p2').x, 'p1 is left of p2');
+  assert.ok(at('p3').x < at('p4').x, 'p3 is left of p4');
+  assert.strictEqual(at('p1').x, at('p3').x, 'the left column is one column');
+  assert.strictEqual(at('p2').x, at('p4').x, 'the right column is one column');
+
+  // The body follows the nodes on it. A figure drawn at the row's offset with
+  // its head node at the diagram's top would be two people, not one.
+  const byLabel = Object.fromEntries(groups.map((g) => [g.label, g]));
+  people.forEach((p) => {
+    assert.strictEqual(byLabel[p].cx, at(p).x, `${p}'s body is under ${p}'s head`);
+    assert.strictEqual(byLabel[p].dy, at(p).y - at('p1').y,
+      `${p}'s body is in ${p}'s row`);
+  });
+});
+
+test('asking for no columns draws the one row it always drew', async () => {
+  const { tab, groups, people } = fourPeople();
+  const line = tab.layout(groups, 'figure');
+  const ys = new Set(people.map((p) => line[`${p}_pitchvel`].y));
+  assert.strictEqual(ys.size, 1, 'a study that asked for no rows got rows');
+
+  // And a `columns` as wide as the group is the same picture, not a 1-row grid
+  // with different arithmetic.
+  const wide = tab.layout(groups, 'figure', people.length);
+  people.forEach((p) => {
+    const k = `${p}_pitchvel`;
+    assert.deepStrictEqual({ x: wide[k].x, y: wide[k].y },
+      { x: line[k].x, y: line[k].y }, `${p} moved`);
+  });
 });
