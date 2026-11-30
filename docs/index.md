@@ -1,4 +1,3 @@
-
 # DIMS Dashboard
 
 *Dynamic Interaction and Multimodal Signals*
@@ -12,11 +11,15 @@ The **DIMS Dashboard** is an open-source, interactive platform for exploring, vi
 **Click on a signal. Explore the corresponding moment. Discover what your data mean.**
 
 [Explore a live dashboard](https://dims-network.github.io/case-demo/){ .md-button .md-button--primary }
-[Build your own dashboard (no coding required)](tutorial/){ .md-button }
+[Build your own dashboard (no coding required)](tutorial.md){ .md-button }
 
-![DIMS Dashboard demonstration](images/walkthrough/DIMSdemo.gif)
-
-*Select any moment in your time series to instantly preview the corresponding video segment, transcript, and co-occurring signals.*
+<figure class="demo" markdown="1">
+  <video src="images/DIMSdemo.mp4" poster="images/DIMSdemo-poster.jpg"
+         autoplay loop muted playsinline controls
+         aria-label="A DIMS dashboard: clicking a point in the time series jumps the video to that moment."></video>
+  <figcaption>Select any moment in your time series to instantly preview the
+    corresponding video segment, transcript, and co-occurring signals.</figcaption>
+</figure>
 
 ## Why DIMS?
 
@@ -42,6 +45,13 @@ Anyone studying dynamic processes through time-series data, using qualitative me
 From how people interact, learn, and move to how they think, feel, and respond to their environments, DIMS provides a shared space for examining these processes as they unfold.
 
 DIMS works across modalities, disciplines, and methodological traditions. All you need to get started is time-aligned data, with or without video.
+
+!!! note "What DIMS does not do"
+
+    DIMS is not a preprocessing pipeline. It does not clean signals, estimate
+    synchrony, or align clocks. It displays what you give it, which means it
+    displays a misaligned signal faithfully as a misaligned signal. Bring
+    measures that are already time-aligned; DIMS takes it from there.
 
 ---
 
