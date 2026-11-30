@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../images/dims-mark.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -244,8 +244,6 @@
       
         
       
-        
-      
     
     
     
@@ -297,8 +295,6 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
             
               
             
@@ -372,7 +368,7 @@
   <span class="md-ellipsis">
     
   
-    References
+    Citing DIMS
   
 
     
@@ -2145,19 +2141,36 @@ the group prefix is stripped, so <code>teacher_righthandspeed</code> becomes
 <td>the <code>SPOTS</code> record for a part name, following aliases, or <code>null</code></td>
 </tr>
 <tr>
-<td><code>positions(cx)</code></td>
-<td>every part name — <strong>aliases included</strong> — as <code>{x, y}</code> on a figure centred at <code>cx</code></td>
+<td><code>positions(cx, dy)</code></td>
+<td>every part name — <strong>aliases included</strong> — as <code>{x, y}</code> on a figure centred at <code>cx</code> and shifted down by <code>dy</code> (default <code>0</code>)</td>
 </tr>
 <tr>
 <td><code>personCx(index, total)</code></td>
-<td>where the nth of <code>total</code> figures is centred: <code>VIEW_W × (index+1) / (total+1)</code>, so people are evenly spaced with margins at both ends</td>
+<td>where the nth of <code>total</code> figures is centred: <code>viewWidth(total) × (index+1) / (total+1)</code>, so people are evenly spaced with margins at both ends</td>
 </tr>
 <tr>
-<td><code>appendFigure(svg, {cx, color, el, opacity})</code></td>
-<td>draws one translucent body. <code>opacity</code> defaults to <code>0.3</code></td>
+<td><code>viewWidth(total)</code></td>
+<td>how wide the diagram has to be for <code>total</code> figures to stand clear: <code>VIEW_W</code> up to three, then <code>FIGURE_PITCH</code> each</td>
+</tr>
+<tr>
+<td><code>figureGrid(total, cols)</code></td>
+<td><code>{cols, rows, width}</code> for <code>total</code> figures in rows of at most <code>cols</code>. <code>cols</code> falsy or wider than the group means one row</td>
+</tr>
+<tr>
+<td><code>figurePlace(index, total, cols)</code></td>
+<td><code>{cx, dy, row, col, grid}</code> — where the nth figure stands in that grid</td>
+</tr>
+<tr>
+<td><code>appendFigure(svg, {cx, color, el, opacity, dy})</code></td>
+<td>draws one translucent body. <code>opacity</code> defaults to <code>0.3</code>, <code>dy</code> to <code>0</code></td>
 </tr>
 </tbody>
 </table>
+<p><code>dy</code> is how a second row is drawn: the spots are relative to the body and the
+body is relative to its row, so a one-row diagram passes nothing and is
+unaffected. Rows are pitched by <code>FIGURE_ROW_PITCH</code>, measured from the top of a
+head to below the group heading under the feet, rather than by the consumer's
+own viewBox height — adding a row never moves the figures already drawn.</p>
 <div class="figure" id="fig-people"></div>
 
 <p><code>positions</code> derives the alias entries from <code>SPOTS</code> rather than listing them, so an
@@ -2324,10 +2337,10 @@ tab still registers and says what is wrong.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.tracking", "navigation.indexes", "toc.follow", "content.code.copy", "content.action.edit", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.tracking", "navigation.indexes", "toc.follow", "content.code.copy", "content.action.edit", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.plot.ly/plotly-cartesian-2.35.2.min.js"></script>
       

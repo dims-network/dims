@@ -13,8 +13,6 @@
         <link rel="canonical" href="https://dims-network.github.io/dims/1.5/">
       
       
-        <link rel="prev" href=".">
-      
       
         <link rel="next" href="getting-started/">
       
@@ -23,7 +21,7 @@
       
       
       <link rel="icon" href="images/dims-mark.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -72,7 +70,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dims-documentation" class="md-skip">
+        <a href="#dims-dashboard" class="md-skip">
           Skip to content
         </a>
       
@@ -246,8 +244,6 @@
       
         
       
-        
-      
     
     
     
@@ -299,8 +295,6 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
             
               
             
@@ -374,7 +368,7 @@
   <span class="md-ellipsis">
     
   
-    References
+    Citing DIMS
   
 
     
@@ -1739,6 +1733,58 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#see-the-moments-behind-your-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See the moments behind your data.
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-dims" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why DIMS?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dims-in-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DIMS in action
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-is-dims-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who is DIMS for?
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1762,36 +1808,43 @@
   
 
 
-<h1 id="dims-documentation">DIMS documentation<a class="headerlink" href="#dims-documentation" title="Permanent link">&para;</a></h1>
-<p>DIMS puts every signal from a recorded session on one timeline, beside the video
-and transcript they came from, with the analyses that say how two signals relate.
-Click a peak in a time series and the video jumps to the moment that produced it.</p>
-<p>It is for researchers who <strong>already have time-aligned measures</strong> — motion
-tracking, physiology, gaze codes, annotation tiers — and want to get from a
-statistical pattern back to the raw record that produced it.</p>
-<p><strong>What DIMS is not:</strong> it is not a preprocessing pipeline. It does not clean
-signals, estimate synchrony, or align clocks. It displays what you give it, which
-means it displays a misaligned signal faithfully as a misaligned signal.</p>
-<p><strong>The video is optional.</strong> The core is driven by timestamps, not by a recording —
-a study with no <code>.mp4</code> anywhere still gets the time series, RQA, cross-RQA,
-cross-wavelet and ELAN tabs, all on the same timeline. That covers foot-pressure
-and other insole sensing, audio-only corpora, motion capture, EMG, eye-tracking,
-and any study whose video was stripped for de-identification. What you lose is the
-video panel and the ability to click from a peak to the moment on screen; nothing
-else changes.</p>
-<p><strong><a href="https://dims-network.github.io/case-demo/">See a live dashboard →</a></strong> Click the
-timeline; the video and every chart follow.</p>
-<p>This site is for two kinds of reader: researchers who want to explore their own
-recordings with DIMS, and contributors who want to add a tab, an analysis, or a
-fix. The nav above splits along that line — <strong>Welcome</strong> and <strong>For no-code
-dashboard</strong> get you to your first dashboard without writing code; <strong>Overview of
-existing analysis modules</strong> shows what DIMS already computes; <strong>Extending DIMS</strong>
-is the contracts and reference material for changing the code itself.</p>
+<h1 id="dims-dashboard">DIMS Dashboard<a class="headerlink" href="#dims-dashboard" title="Permanent link">&para;</a></h1>
+<p><em>Dynamic Interaction and Multimodal Signals</em></p>
+<h2 id="see-the-moments-behind-your-data">See the moments behind your data.<a class="headerlink" href="#see-the-moments-behind-your-data" title="Permanent link">&para;</a></h2>
+<p>What does a sudden peak in your time series correspond to? What happens before and after a meaningful transition? When multiple signals move together, what underlying process might they reflect?</p>
+<p>The <strong>DIMS Dashboard</strong> is an open-source, interactive platform for exploring, visualizing, and interpreting multimodal dynamic data (e.g., neural activity, physiological responses, body movements, facial expressions, eye gaze, speech and language). By bringing quantitative time series together with synchronized video, transcripts, and annotations, DIMS helps you move seamlessly between computational patterns and the real-world phenomena they capture.</p>
+<p><strong>Click on a signal. Explore the corresponding moment. Discover what your data mean.</strong></p>
+<p><a class="md-button md-button--primary" href="https://dims-network.github.io/case-demo/">Explore a live dashboard</a>
+<a class="md-button" href="tutorial/">Build your own dashboard (no coding required)</a></p>
+<figure class="demo">
+<video aria-label="A DIMS dashboard: clicking a point in the time series jumps the video to that moment." autoplay="autoplay" controls="controls" loop="loop" muted="muted" playsinline="playsinline" poster="images/DIMSdemo-poster.jpg" src="images/DIMSdemo.mp4"></video>
+<figcaption>Select any moment in your time series to instantly preview the
+    corresponding video segment, transcript, and co-occurring signals.</figcaption>
+</figure>
+<h2 id="why-dims">Why DIMS?<a class="headerlink" href="#why-dims" title="Permanent link">&para;</a></h2>
+<p>Human experiences and interactions unfold moment by moment, across multiple modalities and timescales. Yet traditional analytical approaches often reduce these rich dynamics to averages, summary statistics, or isolated signals. In doing so, we risk overlooking the very processes we seek to understand.</p>
+<p>Even when sophisticated computational methods identify meaningful patterns, researchers are often left with a fundamental question: <strong>What was actually happening at that moment?</strong></p>
+<p>DIMS bridges the gap between computational measurements and the phenomena they are intended to capture, opening new possibilities for scientific discovery.</p>
+<h2 id="dims-in-action">DIMS in action<a class="headerlink" href="#dims-in-action" title="Permanent link">&para;</a></h2>
+<p>Our published methodological demonstrations illustrate how DIMS can be applied to different research questions:</p>
+<ul>
+<li><strong>Interpersonal interaction:</strong> Exploring how fluctuations in inter-brain synchrony correspond to verbal and nonverbal engagement during conversation.</li>
+<li><strong>Media processing:</strong> Examining how multimodal physiological responses unfold during advertisement viewing and contribute to the interpretation of emotional dynamics.</li>
+</ul>
+<p>Read our publications in <a href="https://escholarship.org/uc/item/8gg7474j"><em>CogSci Proceedings</em></a> and <a href="https://www.tandfonline.com/doi/full/10.1080/19312458.2026.2740465"><em>Communication Methods and Measures</em></a> for case studies, methodological discussions, and practical tutorials.</p>
+<h2 id="who-is-dims-for">Who is DIMS for?<a class="headerlink" href="#who-is-dims-for" title="Permanent link">&para;</a></h2>
+<p>Anyone studying dynamic processes through time-series data, using qualitative methods, quantitative methods, or both.</p>
+<p>From how people interact, learn, and move to how they think, feel, and respond to their environments, DIMS provides a shared space for examining these processes as they unfold.</p>
+<p>DIMS works across modalities, disciplines, and methodological traditions. All you need to get started is time-aligned data, with or without video.</p>
+<div class="admonition note">
+<p class="admonition-title">What DIMS does not do</p>
+<p>DIMS is not a preprocessing pipeline. It does not clean signals, estimate
+synchrony, or align clocks. It displays what you give it, which means it
+displays a misaligned signal faithfully as a misaligned signal. Bring
+measures that are already time-aligned; DIMS takes it from there.</p>
+</div>
 <hr />
-<p>Published at <strong><a href="https://dims-network.github.io/dims/">https://dims-network.github.io/dims/</a></strong>, built from this
-directory once per release — a page on the site and the file beside the code are
-the same text, at the version you are reading. See <a href="citing/">Citing DIMS</a> for
-the paper and the code.</p>
+<p>This documentation is published at <strong><a href="https://dims-network.github.io/dims/">https://dims-network.github.io/dims/</a></strong> and updated with each software release. See <a href="citing/">Citing DIMS</a> for how to cite the publications and software.</p>
 
 
 
@@ -1851,10 +1904,10 @@ the paper and the code.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.sections", "navigation.top", "navigation.tracking", "navigation.indexes", "toc.follow", "content.code.copy", "content.action.edit", "search.suggest", "search.highlight"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.sections", "navigation.top", "navigation.tracking", "navigation.indexes", "toc.follow", "content.code.copy", "content.action.edit", "search.suggest", "search.highlight"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
     
     
-      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.plot.ly/plotly-cartesian-2.35.2.min.js"></script>
       

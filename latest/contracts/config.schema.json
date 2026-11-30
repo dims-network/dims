@@ -355,6 +355,11 @@
               }
             }
           },
+          "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "With layout \"figure\", wrap the figures into rows of at most this many, in the order `groups` lists them. Omitted, or as wide as the group, they stand in one row -- which is what every study drew before rows existed, so adding this to a config never moves an existing picture. It is for a study whose people sat in a frame rather than a line: four people filmed by two stacked cameras read as that frame with `columns: 2`, and the reader recognises who is who without a caption. Ignored by layout \"columns\", which has one row by construction."
+            },
           "layout": {
               "type": "string",
               "enum": [

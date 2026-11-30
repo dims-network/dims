@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../images/dims-mark.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -244,8 +244,6 @@
       
         
       
-        
-      
     
     
     
@@ -297,8 +295,6 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
             
               
             
@@ -372,7 +368,7 @@
   <span class="md-ellipsis">
     
   
-    References
+    Citing DIMS
   
 
     
@@ -2133,18 +2129,18 @@
 <p>One picture of who is coupled with whom, following the playhead. Each <strong>node</strong> is
 a measure; each <strong>edge</strong> is how strongly two measures went together over the
 window around the current moment. Move the playhead and the picture changes.</p>
-<p><strong>An edge can answers one of two questions, and you choose which.</strong> <em>Coherence</em> asks
+<p><strong>An edge answers one of two questions, and you choose which.</strong> <em>Coherence</em> asks
 whether the two held a steady phase relationship. <em>Shared power</em> asks whether
 both were moving at all at that timescale. They are different questions and they
 disagree in the case that matters most — see <a href="#the-two-modes">the two modes</a>.</p>
 <p>It is a view of the cross-wavelet analysis, not a separate one. Everything it
 draws comes from <code>assets/crosswavelet/{video}_crosswavelet_data.json</code>, so an
 edge exists only where <a href="../../analyses/crosswavelet/"><code>include_crosswavelet</code></a> asked
-for that pair. </p>
+for that pair.</p>
 <figure class="shot" markdown="0">
   <img src="../../images/walkthrough/opt-network-tab.png"
        alt="The cross-effector network tab: two figures, their hands joined by two curved edges, above the controls that set the period band and what an edge means." />
-  <figcaption>The tab as it ships, on an example study.
+  <figcaption>The tab as it ships, on an example study.</figcaption>
 </figure>
 
 <ul>
@@ -2382,6 +2378,15 @@ empty figure.</p>
   it belongs to: <code>head</code>, <code>nose</code>, <code>lefthand</code>, <code>righthand</code>, <code>hand</code>, <code>torso</code>, <code>hip</code>,
   <code>foot</code>. Anything with no part is stacked beside the figure rather than dropped.</li>
 </ul>
+<p>The figures stand in one row, and the diagram widens to keep them clear of each
+other — their hands touching is what an edge looks like. <code>columns: n</code> wraps them
+into rows of <code>n</code> instead, in the order <code>groups</code> lists them, and the diagram grows
+downwards. That is for a study whose people sat in a frame rather than a line: a
+four-person study filmed by two stacked cameras, written as <code>columns: 2</code>, draws
+the seating the reader sees in the video, and nothing in the picture has to say
+which body is which person. Omit it and you get the row you always got.
+<code>columns</code> ships after 1.5.0; the released version ignores it and always
+draws one row.</p>
 <p>Neither layout is force-directed, deliberately: a force layout moves nodes
 between frames, and this picture is read by comparing one moment with another.</p>
 <h2 id="building-it-in-the-wizard">Building it in the wizard<a class="headerlink" href="#building-it-in-the-wizard" title="Permanent link">&para;</a></h2>
@@ -2563,6 +2568,10 @@ syncs.</p>
 <td><code>layout</code></td>
 <td><code>columns</code> or <code>figure</code></td>
 </tr>
+<tr>
+<td><code>columns</code></td>
+<td>with <code>figure</code>, how many figures per row. One row when omitted</td>
+</tr>
 </tbody>
 </table>
 <p><code>include_network: true</code> means "on, with everything inferred".</p>
@@ -2627,10 +2636,10 @@ syncs.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.tracking", "navigation.indexes", "toc.follow", "content.code.copy", "content.action.edit", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.tracking", "navigation.indexes", "toc.follow", "content.code.copy", "content.action.edit", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.plot.ly/plotly-cartesian-2.35.2.min.js"></script>
       

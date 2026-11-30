@@ -22,7 +22,7 @@
 
     // The coordinate space. Everything below is in viewBox units, so it scales
     // with the picture rather than with the window.
-    const VIEW_W = 1000;        // the diagram's viewBox width
+    const VIEW_W = 1000;        // the diagram's viewBox width, for up to three figures
     // Two radii for what looks like one circle, because it is doing two jobs.
     // In the wizard the circle is a drop target: it has to be comfortably
     // clickable, and an empty one has to read as a place where something could
@@ -83,17 +83,70 @@
      * Every part name — aliases included — as an {x, y} on a figure centred at
      * `cx`. Derived from SPOTS rather than written out, so the alias and the
      * place it points at cannot drift apart.
+     *
+     * `dy` shifts the whole figure down, which is how a second row of figures
+     * is drawn: the spots are relative to the body, and the body is relative
+     * to its row. A single-row diagram passes nothing and is unaffected.
      */
-    function positions(cx) {
+    function positions(cx, dy = 0) {
         const out = {};
-        SPOTS.forEach(sp => { out[sp.part] = { x: cx + sp.dx, y: sp.y }; });
+        SPOTS.forEach(sp => { out[sp.part] = { x: cx + sp.dx, y: sp.y + dy }; });
         Object.entries(ALIASES).forEach(([from, to]) => { out[from] = out[to]; });
         return out;
     }
 
-    /** Where the nth of `total` figures is centred. */
+    // A figure is drawn from hand to hand, plus half a stroke on each side.
+    // Below this pitch the hands of neighbouring figures touch, and two people
+    // holding hands is exactly what an edge looks like -- a four-person study
+    // read as a chain of connections that the analysis never found.
+    const FIGURE_SPAN = 2 * HAND_DX + 10;
+    const FIGURE_GAP = 110;
+    const FIGURE_PITCH = FIGURE_SPAN + FIGURE_GAP;
+
+    /**
+     * How wide the diagram has to be for `total` figures to stand clear.
+     *
+     * Widening the viewBox rather than shrinking the bodies: the SVG scales to
+     * its container either way, so the figures end up smaller on screen, but
+     * they keep their proportions and the gap is real rather than negotiated.
+     * At three or fewer this is the width it always was.
+     */
+    function viewWidth(total) {
+        return Math.max(VIEW_W, (total + 1) * FIGURE_PITCH);
+    }
+
+    // One row of figures, from the top of the head to the group heading under
+    // the feet, plus air. Rows are pitched by this rather than by the viewBox
+    // height, so adding a row never moves the figures already drawn.
+    const FIGURE_ROW_PITCH = FOOT_Y + 75;
+
+    /**
+     * How `total` figures divide into rows of at most `cols`.
+     *
+     * `cols` falsy or wider than the group means one row, which is what every
+     * diagram drew before rows existed. The width is the row's width -- a
+     * partial last row keeps its columns aligned with the full ones rather
+     * than re-centring, because a grid is usually a seating plan and the empty
+     * place is part of it.
+     */
+    function figureGrid(total, cols) {
+        const n = Math.max(1, Math.floor(total) || 1);
+        const c = Math.max(1, Math.min(cols > 0 ? Math.floor(cols) : n, n));
+        return { cols: c, rows: Math.ceil(n / c), width: viewWidth(c) };
+    }
+
+    /** Where the nth of `total` figures stands, in rows of at most `cols`. */
+    function figurePlace(index, total, cols) {
+        const grid = figureGrid(total, cols);
+        const row = Math.floor(index / grid.cols);
+        const col = index % grid.cols;
+        return { cx: (grid.width * (col + 1)) / (grid.cols + 1),
+                 dy: row * FIGURE_ROW_PITCH, row, col, grid };
+    }
+
+    /** Where the nth of `total` figures is centred, in one row. */
     function personCx(index, total) {
-        return (VIEW_W * (index + 1)) / (total + 1);
+        return (viewWidth(total) * (index + 1)) / (total + 1);
     }
 
     /**
@@ -103,7 +156,7 @@
      * already — taking (name, attrs) and returning an SVG element.
      */
     function appendFigure(svg, opts) {
-        const { cx, color, el, opacity = 0.3 } = opts;
+        const { cx, color, el, opacity = 0.3, dy = 0 } = opts;
         const g = el('g', {
             class: 'dims-figure', opacity, fill: color, stroke: color,
             'stroke-width': 10, 'stroke-linecap': 'round',
@@ -111,21 +164,24 @@
         });
         const shoulderL = cx - SHOULDER_DX, shoulderR = cx + SHOULDER_DX;
         const hipL = cx - HIP_DX, hipR = cx + HIP_DX;
-        const at = positions(cx);
+        // Every y below is read through the row offset, so the body and the
+        // nodes on it cannot end up in different rows.
+        const shoulderY = SHOULDER_Y + dy, hipY = HIP_Y + dy, footY = FOOT_Y + dy;
+        const at = positions(cx, dy);
 
-        g.appendChild(el('circle', { cx, cy: HEAD_Y, r: HEAD_R, stroke: 'none' }));
+        g.appendChild(el('circle', { cx, cy: HEAD_Y + dy, r: HEAD_R, stroke: 'none' }));
         g.appendChild(el('path', {
-            d: `M ${shoulderL} ${SHOULDER_Y} L ${shoulderR} ${SHOULDER_Y} `
-             + `L ${hipR} ${HIP_Y} L ${hipL} ${HIP_Y} Z`, stroke: 'none' }));
+            d: `M ${shoulderL} ${shoulderY} L ${shoulderR} ${shoulderY} `
+             + `L ${hipR} ${hipY} L ${hipL} ${hipY} Z`, stroke: 'none' }));
 
         // Each arm to the hand on its own side. The figure faces the viewer, so
         // the person's left hand is drawn on the viewer's right — and so is
         // their left shoulder. Pairing the left shoulder with the left hand
         // reached across the chest and drew the two arms as an X.
-        [[shoulderR, SHOULDER_Y, at.lefthand.x, at.lefthand.y],
-         [shoulderL, SHOULDER_Y, at.righthand.x, at.righthand.y],
-         [hipL, HIP_Y, cx - FOOT_DX, FOOT_Y],
-         [hipR, HIP_Y, cx + FOOT_DX, FOOT_Y]].forEach(([x1, y1, x2, y2]) => {
+        [[shoulderR, shoulderY, at.lefthand.x, at.lefthand.y],
+         [shoulderL, shoulderY, at.righthand.x, at.righthand.y],
+         [hipL, hipY, cx - FOOT_DX, footY],
+         [hipR, hipY, cx + FOOT_DX, footY]].forEach(([x1, y1, x2, y2]) => {
             g.appendChild(el('line', { x1, y1, x2, y2, fill: 'none' }));
         });
         svg.appendChild(g);
@@ -181,7 +237,9 @@
     }
 
     global.DIMS_FIGURE = {
-        VIEW_W, NODE_R, TAB_NODE_R, HEAD_Y, HEAD_R, SHOULDER_Y, SHOULDER_DX,
+        VIEW_W, viewWidth, FIGURE_SPAN, FIGURE_PITCH, FIGURE_ROW_PITCH,
+        figureGrid, figurePlace,
+        NODE_R, TAB_NODE_R, HEAD_Y, HEAD_R, SHOULDER_Y, SHOULDER_DX,
         TORSO_Y, HIP_Y, HIP_DX, HAND_Y, HAND_DX, FOOT_Y, FOOT_DX,
         SPOTS, ALIASES, BODY_TOKENS,
         BOW_FLOOR, BOW_STEP, BOW_MAX,

@@ -192,6 +192,14 @@ body{
 .md-typeset figure.shot .ph .n{display:block;font-size:.72rem;letter-spacing:.14em;
   text-transform:uppercase;color:var(--dim);margin-bottom:10px;font-weight:700}
 
+/* The landing page's demo. Video, not an animated GIF: the same twenty seconds
+   cost a megabyte instead of sixteen, and the reader can stop it. */
+.md-typeset figure.demo{margin:18px 0 22px;padding:0}
+.md-typeset figure.demo video{display:block;width:100%;height:auto;
+  border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.md-typeset figure.demo figcaption{color:var(--dim);font-size:.82rem;margin:8px 2px 0;
+  text-align:left;font-style:normal}
+
 .md-typeset .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
   gap:14px;margin:14px 0}
 .md-typeset .mini > div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;
