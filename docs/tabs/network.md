@@ -4,7 +4,7 @@ One picture of who is coupled with whom, following the playhead. Each **node** i
 a measure; each **edge** is how strongly two measures went together over the
 window around the current moment. Move the playhead and the picture changes.
 
-**An edge can answers one of two questions, and you choose which.** *Coherence* asks
+**An edge answers one of two questions, and you choose which.** *Coherence* asks
 whether the two held a steady phase relationship. *Shared power* asks whether
 both were moving at all at that timescale. They are different questions and they
 disagree in the case that matters most — see [the two modes](#the-two-modes).
@@ -12,12 +12,12 @@ disagree in the case that matters most — see [the two modes](#the-two-modes).
 It is a view of the cross-wavelet analysis, not a separate one. Everything it
 draws comes from `assets/crosswavelet/{video}_crosswavelet_data.json`, so an
 edge exists only where [`include_crosswavelet`](../analyses/crosswavelet.md) asked
-for that pair. 
+for that pair.
 
 <figure class="shot" markdown="0">
   <img src="../../images/walkthrough/opt-network-tab.png"
        alt="The cross-effector network tab: two figures, their hands joined by two curved edges, above the controls that set the period band and what an edge means." />
-  <figcaption>The tab as it ships, on an example study.
+  <figcaption>The tab as it ships, on an example study.</figcaption>
 </figure>
 
 - Tab id `network`, gated by `include_network`.
@@ -233,6 +233,8 @@ downwards. That is for a study whose people sat in a frame rather than a line: a
 four-person study filmed by two stacked cameras, written as `columns: 2`, draws
 the seating the reader sees in the video, and nothing in the picture has to say
 which body is which person. Omit it and you get the row you always got.
+`columns` ships after 1.5.0; the released version ignores it and always
+draws one row.
 
 Neither layout is force-directed, deliberately: a force layout moves nodes
 between frames, and this picture is read by comparing one moment with another.
