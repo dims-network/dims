@@ -19,6 +19,13 @@ of its own. A time-series name is therefore never split on an underscore: it is
 read against the `videoIDs` list, and what follows the matching ID is the
 `dataType`. The builder does the same, against the videos in the same drop.
 
+!!! warning "Not in the 1.5.0 release"
+
+    1.5.0 still splits a time-series name on the first underscore, so
+    `s1_sub141_corr.csv` beside `s1.mp4` becomes session `s1_sub141`, measure
+    `corr`, and the build stops on a session with no data. Until the next
+    release, keep the underscore for the separator alone.
+
 ## Time series CSV
 
 Two columns: a time column and one measurement.

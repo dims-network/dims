@@ -134,8 +134,10 @@
               its own — <code>session1_sub141_corr.csv</code> is the measure
               <code>sub141_corr</code> — as long as the video (or transcript, or ELAN
               file) named <code>session1</code> is in the same drop, because that is
-              how the builder knows where the session ID ends. One wide spreadsheet
-              works too; see below.</td></tr>
+              how the builder knows where the session ID ends. <strong>The 1.5.0
+              release does not do this yet</strong> — it splits on the first
+              underscore, so keep the measure underscore-free until the next one.
+              One wide spreadsheet works too; see below.</td></tr>
         <tr><td><b>A transcript</b><br><span class="muted">optional</span></td>
             <td><code>session1_transcript.json</code></td>
             <td><code>{ "segments": [ {start, end, speaker, text} ] }</code>, times in
