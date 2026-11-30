@@ -226,6 +226,14 @@ Two layouts, chosen with `layout`:
   it belongs to: `head`, `nose`, `lefthand`, `righthand`, `hand`, `torso`, `hip`,
   `foot`. Anything with no part is stacked beside the figure rather than dropped.
 
+The figures stand in one row, and the diagram widens to keep them clear of each
+other — their hands touching is what an edge looks like. `columns: n` wraps them
+into rows of `n` instead, in the order `groups` lists them, and the diagram grows
+downwards. That is for a study whose people sat in a frame rather than a line: a
+four-person study filmed by two stacked cameras, written as `columns: 2`, draws
+the seating the reader sees in the video, and nothing in the picture has to say
+which body is which person. Omit it and you get the row you always got.
+
 Neither layout is force-directed, deliberately: a force layout moves nodes
 between frames, and this picture is read by comparing one moment with another.
 
@@ -386,6 +394,7 @@ syncs.
 | `mode` | which measure the edges start on: `coherence` (the default) or `power`. The control above the picture switches it; this is only where it opens |
 | `threshold` | the share of tested cells that has to beat the 95 % level before an edge is solid, as `{"coherence": 0.15, "power": 0.15}`. Either key may be omitted |
 | `layout` | `columns` or `figure` |
+| `columns` | with `figure`, how many figures per row. One row when omitted |
 
 `include_network: true` means "on, with everything inferred".
 

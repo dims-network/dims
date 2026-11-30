@@ -39,13 +39,29 @@
         : 'The network is drawn from vendor/dims-tabs/figure-geometry.js, and '
         + 'that file did not load. Its <script> tag belongs in index.html before '
         + 'the tabs — `dims-case sync` writes it for you.';
-    const FALLBACK = { VIEW_W: 1000, NODE_R: 26, TAB_NODE_R: 12, SHOULDER_Y: 150,
+    const FALLBACK = { VIEW_W: 1000, viewWidth: () => 1000,
+                       FIGURE_ROW_PITCH: 620,
+                       figureGrid: (n) => ({ cols: n, rows: 1, width: 1000 }),
+                       figurePlace: () => ({ cx: 0, dy: 0, row: 0, col: 0 }),
+                       NODE_R: 26, TAB_NODE_R: 12, SHOULDER_Y: 150,
                        HIP_Y: 330, FOOT_Y: 545, BODY_TOKENS: [],
                        positions: () => ({}), bodyPart: () => null,
                        bowRanks: () => [], bowStep: () => 30,
                        edgePath: () => '' };
     const G = FIG || FALLBACK;
     const { VIEW_W, NODE_R, TAB_NODE_R, SHOULDER_Y, HIP_Y, FOOT_Y } = G;
+    const viewWidth = G.viewWidth || (() => VIEW_W);
+    const figureGrid = G.figureGrid || FALLBACK.figureGrid;
+    const figurePlace = G.figurePlace || FALLBACK.figurePlace;
+    const ROW_PITCH = G.FIGURE_ROW_PITCH || FALLBACK.FIGURE_ROW_PITCH;
+
+    // How wide and how tall the diagram is for the picture being drawn. The
+    // column layout never needs more than VIEW_W; the figure layout widens so
+    // that four or five bodies stand clear of each other instead of holding
+    // hands, and grows downwards when `columns` wraps them into rows. Set by
+    // `layout()` and read by the viewBox and by the fraction helpers, so all
+    // of them always agree.
+    let viewW = VIEW_W;
     // The fan, and the curve it spaces. Shared with the wizard's diagram — see
     // figure-geometry.js for why an edge is bowed at all.
     const { bowRanks, bowStep, edgePath } = G;
@@ -53,9 +69,13 @@
     const figurePositions = G.positions;
     const bodyPart = G.bodyPart;
 
-    // The chart's own height. Not part of the shared body: the wizard's diagram
-    // is a different shape, and only this file maps `y` fractions onto it.
+    // The chart's own height, for a single row of figures. Not part of the
+    // shared body: the wizard's diagram is a different shape, and only this
+    // file maps `y` fractions onto it.
     const VIEW_H = 560;
+    // The other half of the pair above, declared here because it is this
+    // constant's variable: one row tall until `layout()` says otherwise.
+    let viewH = VIEW_H;
 
     // What independence gives. An edge whose significant share sits at or below
     // this is drawn as a dashed hairline: it is a measurement, and the
@@ -429,8 +449,20 @@
 
     // ---- drawing -------------------------------------------------------------
 
-    function layout(groups, style) {
-        return style === "figure" ? figureLayout(groups) : columnLayout(groups);
+    // `cols` wraps the figures into rows of that many -- a study whose people
+    // sat in a 2x2 frame reads as that frame rather than as a line of four.
+    // Nothing passed is one row, which is every diagram drawn before rows
+    // existed, and the column layout ignores it.
+    function layout(groups, style, cols) {
+        if (style !== "figure") {
+            viewW = VIEW_W;
+            viewH = VIEW_H;
+            return columnLayout(groups);
+        }
+        const grid = figureGrid(groups.length, cols);
+        viewW = grid.width;
+        viewH = grid.rows <= 1 ? VIEW_H : grid.rows * ROW_PITCH;
+        return figureLayout(groups, cols);
     }
 
     // What a declared effector said about this node, or nothing.
@@ -438,17 +470,20 @@
         return (group.declared && group.declared[name]) || null;
     }
 
-    // `x` and `y` are fractions of the chart, not units of it. VIEW_W and
-    // VIEW_H are private constants of this file that have been tuned in place,
-    // and a config written in raw units would drift the day one of them moves,
-    // silently, in a study nobody is editing. A fraction is defined against
-    // "the chart", which is stable.
-    function fractionX(v) { return v === null ? null : v * VIEW_W; }
-    function fractionY(v) { return v === null ? null : v * VIEW_H; }
+    // `x` and `y` are fractions of the chart, not units of it. The chart's own
+    // width and height are private to this file, tuned in place, and now also
+    // depend on how many figures there are; a config written in raw units
+    // would drift the day one of them moves, silently, in a study nobody is
+    // editing. A fraction is defined against "the chart", which is stable.
+    function fractionX(v) { return v === null ? null : v * viewW; }
+    function fractionY(v) { return v === null ? null : v * viewH; }
 
     // Members spread down one column. Shared with the figure layout, where a
     // group that has nothing on a body is drawn exactly this way rather than
     // stacked beside a figure that is not there.
+    //
+    // Measured from the top of one row, not of the diagram: the figure layout
+    // adds the row offset, and the column layout has only one row.
     function columnY(index, count) {
         const span = VIEW_H - 180;
         return count === 1 ? VIEW_H / 2 : 110 + span * index / (count - 1);
@@ -495,14 +530,15 @@
     // A named group whose measures the vocabulary cannot place -- `eff_a`,
     // `eff_b` -- is still that group, and asking for a figure layout should
     // give it a figure rather than silently demote it to dots.
-    function figureLayout(groups) {
+    function figureLayout(groups, cols) {
         const positions = {};
         const n = groups.length;
         groups.forEach((group, gi) => {
-            const cx = VIEW_W * (gi + 1) / (n + 1);
-            const spots = figurePositions(cx);
+            const { cx, dy } = figurePlace(gi, n, cols);
+            const spots = figurePositions(cx, dy);
             const count = group.members.length;
             group.cx = cx;
+            group.dy = dy;
             let strays = 0;
             group.members.forEach((name, mi) => {
                 const d = declarationFor(group, name);
@@ -515,15 +551,19 @@
                     base = { x: at.x, y: at.y, group, label, part };
                 } else if (group.leftover) {
                     // No figure under it, so no reason to hunt for a body
-                    // part: a plain column, the same one `columnLayout` draws.
-                    base = { x: cx, y: columnY(mi, count), group, label,
+                    // part: a plain column, the same one `columnLayout` draws,
+                    // kept inside its own row.
+                    base = { x: cx, y: columnY(mi, count) + dy, group, label,
                              part: null };
                 } else {
                     // Beside its own figure, and inside the picture. A flat
                     // cx + 150 is past the right edge from five groups on, and
-                    // the label with it.
-                    base = { x: Math.min(cx + 150, VIEW_W - NODE_R * 2),
-                             y: Math.min(110 + (strays++) * 70, VIEW_H - 40),
+                    // the label with it. The cap is the bottom of this row,
+                    // not of the diagram: in a grid, overflowing into the row
+                    // below would park the node on somebody else's body.
+                    base = { x: Math.min(cx + 150, viewW - NODE_R * 2),
+                             y: Math.min(110 + dy + (strays++) * 70,
+                                         dy + VIEW_H - 40),
                              group, label, part: null };
                 }
                 // Explicit coordinates win over the slot. `x` omitted keeps the
@@ -546,7 +586,8 @@
     // it because a clipped element is still in the DOM.
     function headingY(group, positions, style) {
         if (style !== 'figure') return 60;
-        if (drawsBody(group)) return Math.min(FOOT_Y + 35, VIEW_H - 8);
+        const dy = group.dy || 0;
+        if (drawsBody(group)) return Math.min(FOOT_Y + 35 + dy, viewH - 8);
         const ys = group.members.map(n => positions[n])
                                 .filter(Boolean).map(q => q.y);
         return Math.max(24, Math.min(...ys) - TAB_NODE_R - 18);
@@ -603,7 +644,7 @@
     // A translucent body under the nodes, drawn from the shared geometry.
     function appendFigure(svg, group, cx, theme) {
         return FIG.appendFigure(svg, {
-            cx, color: group.color || theme.trace, el,
+            cx, dy: group.dy || 0, color: group.color || theme.trace, el,
         });
     }
 
@@ -772,8 +813,9 @@
             const groups = grouping(this.config, measures);
             this._networkHidden = this._networkHidden || new Set();
             this._networkSelected = null;
-            const style = ((this.config.include_network || {}).layout) || 'columns';
-            const positions = layout(groups, style);
+            const net = this.config.include_network || {};
+            const style = net.layout || 'columns';
+            const positions = layout(groups, style, net.columns);
             const theme = window.DIMS.theme();
 
             // The explanation is long, and it is only long the first few times
@@ -822,7 +864,7 @@
             container.appendChild(controlsHost);
 
             const svg = el('svg', {
-                id: 'networkSvg', viewBox: `0 0 ${VIEW_W} ${VIEW_H}`,
+                id: 'networkSvg', viewBox: `0 0 ${viewW} ${viewH}`,
                 width: '100%', role: 'img',
                 'aria-label': 'Coherence between measures, following the playhead',
             });

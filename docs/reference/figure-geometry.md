@@ -81,9 +81,18 @@ the group prefix is stripped, so `teacher_righthandspeed` becomes
 | `spotOf(part)` | the real place a part name refers to, following the aliases |
 | `bodyPart(name)` | the part a measure's name mentions, or `null`. Case-insensitive substring match against `BODY_TOKENS` |
 | `spot(part)` | the `SPOTS` record for a part name, following aliases, or `null` |
-| `positions(cx)` | every part name — **aliases included** — as `{x, y}` on a figure centred at `cx` |
-| `personCx(index, total)` | where the nth of `total` figures is centred: `VIEW_W × (index+1) / (total+1)`, so people are evenly spaced with margins at both ends |
-| `appendFigure(svg, {cx, color, el, opacity})` | draws one translucent body. `opacity` defaults to `0.3` |
+| `positions(cx, dy)` | every part name — **aliases included** — as `{x, y}` on a figure centred at `cx` and shifted down by `dy` (default `0`) |
+| `personCx(index, total)` | where the nth of `total` figures is centred: `viewWidth(total) × (index+1) / (total+1)`, so people are evenly spaced with margins at both ends |
+| `viewWidth(total)` | how wide the diagram has to be for `total` figures to stand clear: `VIEW_W` up to three, then `FIGURE_PITCH` each |
+| `figureGrid(total, cols)` | `{cols, rows, width}` for `total` figures in rows of at most `cols`. `cols` falsy or wider than the group means one row |
+| `figurePlace(index, total, cols)` | `{cx, dy, row, col, grid}` — where the nth figure stands in that grid |
+| `appendFigure(svg, {cx, color, el, opacity, dy})` | draws one translucent body. `opacity` defaults to `0.3`, `dy` to `0` |
+
+`dy` is how a second row is drawn: the spots are relative to the body and the
+body is relative to its row, so a one-row diagram passes nothing and is
+unaffected. Rows are pitched by `FIGURE_ROW_PITCH`, measured from the top of a
+head to below the group heading under the feet, rather than by the consumer's
+own viewBox height — adding a row never moves the figures already drawn.
 
 <div class="figure" id="fig-people"></div>
 
